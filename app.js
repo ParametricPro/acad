@@ -98,11 +98,35 @@
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { event.preventDefault(); closeMenu(true); } });
   document.addEventListener('click', event => { if (!event.target.closest('.site-header')) closeMenu(); });
   matchMedia('(min-width:960px)').addEventListener('change', syncNavigation); syncNavigation();
+  // One moving rule preserves the relationship between sections and desktop navigation.
+  const navRule = document.createElement('span');
+  navRule.className = 'nav-rule'; navRule.setAttribute('aria-hidden', 'true');
+  navigation.append(navRule);
+  function syncNavRule() {
+    const active = navigation.querySelector('a[aria-current]');
+    if (!active || !matchMedia('(min-width:960px)').matches) { navRule.hidden = true; return; }
+    const previous = navRule.getBoundingClientRect();
+    navRule.hidden = false;
+    navRule.style.left = active.offsetLeft + 'px';
+    navRule.style.width = active.offsetWidth + 'px';
+    const next = navRule.getBoundingClientRect();
+    navRule.getAnimations().forEach(animation => animation.cancel());
+    if (!reducedMotion.matches && previous.width && navRule.animate) {
+      navRule.animate([
+        {transform:`translateX(${previous.left-next.left}px) scaleX(${previous.width/next.width})`},
+        {transform:'none'}
+      ], {duration:300,easing:'cubic-bezier(.16,1,.3,1)'});
+    }
+    navigation.classList.add('has-nav-rule');
+  }
+  window.addEventListener('resize', syncNavRule, {passive:true});
+  document.fonts?.ready.then(syncNavRule);
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      const id = entry.target.id === 'advantages' ? 'about' : entry.target.id;
+      const id = ['advantages','team'].includes(entry.target.id) ? 'about' : entry.target.id;
       $$('.navigation a[href^="#"]').forEach(a => { if (a.hash === '#' + id) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); });
+      syncNavRule();
     }), { rootMargin:'-18% 0px -55% 0px', threshold:0 });
     $$('main section[id]').forEach(section => observer.observe(section));
   }
