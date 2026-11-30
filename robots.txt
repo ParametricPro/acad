@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api.php
+Disallow: /data/private/
+Disallow: /*?edit
+Clean-param: edit /
+
+Sitemap: https://acad.parametricpro.kz/sitemap.xml

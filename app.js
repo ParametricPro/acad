@@ -78,6 +78,23 @@
     $('#banner-link').hidden = !linkText;
     $('#banner-link').href = /^#(hero|courses|about|advantages|pricing|contact)$/.test(clean(banner.linkHref)) ? banner.linkHref.trim() : '#courses';
   }
+  /* Микроразметка для поисковиков: курсы и цены берутся из актуальных настроек редактора. */
+  function renderStructuredData() {
+    const script = $('#structured-data');
+    if (!script) return;
+    try {
+      const data = JSON.parse(script.textContent), list = data['@graph'].find(node => node['@type'] === 'ItemList');
+      const org = data['@graph'].find(node => node['@type'] === 'EducationalOrganization');
+      if (org) org.telephone = '+' + model.whatsappNumber;
+      list.itemListElement = model.courses.map((c, i) => {
+        const amount = c.price.replace(/[^\d]/g, ''), weeks = (c.duration.match(/\d+/) || [])[0];
+        return { '@type': 'ListItem', position: i + 1, item: { '@type': 'Course', name: c.title, description: c.description || c.focus, inLanguage: 'ru', provider: { '@id': 'https://acad.parametricpro.kz/#org' },
+          ...(amount ? { offers: { '@type': 'Offer', price: amount, priceCurrency: 'KZT', availability: 'https://schema.org/InStock', url: 'https://acad.parametricpro.kz/#pricing', category: 'Paid' } } : {}),
+          hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', ...(weeks && /недел/i.test(c.duration) ? { courseWorkload: `P${weeks}W` } : {}) } } };
+      });
+      script.textContent = JSON.stringify(data);
+    } catch { /* Разметка не должна ломать страницу. */ }
+  }
   /** Перерисовать сайт по настройкам. parts — какие области (по умолчанию все). */
   function render(nextConfig, parts = ['courses','pricing','select','contacts','banner']) {
     if (nextConfig) rawConfig = nextConfig;
@@ -87,6 +104,7 @@
     if (parts.includes('select')) renderSelect();
     if (parts.includes('contacts')) renderContacts();
     if (parts.includes('banner')) renderBanner();
+    if (parts.includes('courses') && !editing) renderStructuredData();
     document.dispatchEvent(new CustomEvent('parametric:render', { detail: { parts } }));
   }
 
