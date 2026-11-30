@@ -1,0 +1,10 @@
+# Живые настройки и загруженные фото редактора. Папка не перезаписывается деплоем из git.
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh|htaccess)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  <Files "live-config.json">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

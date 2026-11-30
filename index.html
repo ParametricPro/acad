@@ -15,17 +15,31 @@
   <meta property="og:image" content="https://parametric-academy-almaty.vladpeonka1.chatgpt.site/public/images/parametric/hero-almura.jpg">
   <meta property="og:image:alt" content="ЖК Almura — проект из портфолио Parametric">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="public/favicon.png" type="image/png">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <script>
+    /* До первой отрисовки: режим редактирования (?edit), заставка один раз за сессию, вход hero. */
+    (function (d) {
+      var c = d.classList, edit = /[?&]edit(=|&|$)/.test(location.search), still = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+      c.add('js');
+      try { seen = sessionStorage.getItem('pa-intro') === '1'; } catch (e) {}
+      if (edit) { c.add('is-editing'); var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'editor.css'; document.head.appendChild(css); var js = document.createElement('script'); js.src = 'editor.js'; js.defer = true; document.head.appendChild(js); }
+      else if (!still) { c.add('m-enter'); if (!seen) c.add('is-intro'); }
+      setTimeout(function () { c.add('m-go'); c.remove('is-intro'); }, 5000); /* страховка: страница никогда не остаётся скрытой */
+    })(document.documentElement);
+  </script>
   <link rel="stylesheet" href="public/fonts/fonts.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="motion.css">
   <script src="site-config.js" defer></script>
   <script src="site-utils.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="motion.js" defer></script>
 </head>
 <body>
+  <div class="intro" id="intro" aria-hidden="true"><div class="intro-sheet"><div class="intro-mark"><span class="intro-line"><strong>PARAMETRIC</strong></span><span class="intro-line"><span class="intro-sub">ACADEMY / ALMATY</span></span></div><div class="intro-foot"><span class="intro-line"><span>АРХИТЕКТУРА / BIM / AI</span></span><span class="intro-line"><span class="intro-count">000</span></span></div><span class="intro-bar"></span></div></div>
   <a class="skip" href="#main">Перейти к содержанию</a>
   <aside class="announcement" id="announcement" aria-label="Объявление" hidden>
-    <div class="shell announcement-inner"><span class="announcement-copy" id="banner-text"></span><span class="promo" id="banner-promo" hidden></span><a id="banner-link" href="#courses"></a><button class="dismiss" id="dismiss-banner" type="button" aria-label="Скрыть объявление">×</button></div>
+    <div class="shell announcement-inner"><span class="announcement-copy" id="banner-text" data-edit="topBanner.text"></span><span class="promo" id="banner-promo" hidden></span><a id="banner-link" href="#courses"></a><button class="dismiss" id="dismiss-banner" type="button" aria-label="Скрыть объявление">×</button></div>
   </aside>
   <header class="site-header">
     <div class="shell header-inner">
@@ -43,7 +57,7 @@
       <div class="hero-meta"><span>ОНЛАЙН-ОБУЧЕНИЕ</span><span>АЛМАТЫ / КАЗАХСТАН</span><span>АРХИТЕКТУРА / BIM / AI</span></div>
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1 id="hero-title">АРХИТЕКТУРА<br>НАЧИНАЕТСЯ<br><span class="hero-title-line">С ИНСТРУМЕНТОВ</span></h1>
+          <h1 id="hero-title"><span class="ln"><span>АРХИТЕКТУРА</span></span> <span class="ln"><span>НАЧИНАЕТСЯ</span></span> <span class="ln hero-title-line"><span>С ИНСТРУМЕНТОВ</span></span></h1>
           <p class="hero-lead">Осваивай современные инструменты архитектурного проектирования вместе с практикующими специалистами Parametric.</p>
           <div class="hero-actions"><a class="button button-primary" href="#courses">Выбрать курс <span aria-hidden="true">↗</span></a><a class="button button-outline hero-secondary" href="#contact">Оставить заявку <span aria-hidden="true">↗</span></a></div>
           <p class="hero-note">Autodesk Revit <span>/</span> BIM <span>/</span> Claude</p>
@@ -63,7 +77,7 @@
       <p class="portfolio-note">На иллюстрациях — проекты из портфолио Parametric.</p>
     </section>
     <section class="about-section" id="about" aria-labelledby="about-title"><div class="shell about-grid">
-      <figure class="about-figure"><img src="public/images/parametric/about-munavvar.jpg" width="700" height="396" alt="ЖК Munavvar — проект из архитектурного портфолио Parametric" loading="lazy"><figcaption>PARAMETRIC / ЖК MUNAVVAR</figcaption></figure>
+      <figure class="about-figure"><div class="about-media"><img src="public/images/parametric/about-munavvar.jpg" width="700" height="396" alt="ЖК Munavvar — проект из архитектурного портфолио Parametric" loading="lazy"></div><figcaption>PARAMETRIC / ЖК MUNAVVAR</figcaption></figure>
       <div class="about-copy"><h2 id="about-title">О PARAMETRIC<br>ACADEMY</h2><p class="large-copy">Из архитектурной практики.<br>Для проектной работы.</p><p>Parametric Academy — образовательное направление архитектурной проектной компании Parametric.</p><p>В основе обучения — рабочие процессы практикующих архитекторов и BIM-инженеров: архитектурное проектирование, информационное моделирование и современные инструменты.</p><a class="text-link" data-studio href="https://www.instagram.com/parametric.pro/" target="_blank" rel="noopener noreferrer">Проекты студии @parametric.pro <span aria-hidden="true">↗</span></a></div>
     </div></section>
     <section class="section shell team-section" id="team" aria-labelledby="team-title">

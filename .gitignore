@@ -1,0 +1,9 @@
+.DS_Store
+# Живые данные редактора сайта: создаются на сервере, деплой их не трогает.
+data/live-config.json
+data/uploads/*
+data/private/*
+!data/private/.htaccess
+*.tmp
+!data/uploads/.gitkeep
+claude

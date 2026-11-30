@@ -1,0 +1,169 @@
+/*
+  Движение Parametric Academy — см. motion.js.
+  Скрытые начальные состояния действуют только под классами, которые ставит скрипт
+  (.intro, .m-enter, .is-pending), поэтому без JavaScript страница видна полностью.
+*/
+:root {
+  --m-enter: cubic-bezier(.22, 1, .36, 1);   /* вход: длинный мягкий хвост */
+  --m-curtain: cubic-bezier(.76, 0, .24, 1); /* шторка: уходит и садится мягко */
+  --m-ui: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------------- Заставка ---------------- */
+.intro { display: none; }
+html.is-intro .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+html.is-intro body { overflow: hidden; }
+.intro-sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(24px, 4vw, 48px) max(24px, calc((100vw - 1280px) / 2));
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 25%,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 25% 100%,
+    var(--bg);
+  background-position: 0 -1px, -1px 0, 0 0;
+  color: var(--ink);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 950ms var(--m-curtain) 180ms;
+}
+.intro-mark { display: flex; flex-direction: column; gap: 6px; margin-top: auto; margin-bottom: auto; }
+.intro-mark strong {
+  display: block;
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 9vw, 7.5rem);
+  letter-spacing: -.045em;
+  line-height: .95;
+}
+.intro-sub { display: block; font-size: clamp(.75rem, 1.2vw, .95rem); letter-spacing: .32em; color: var(--muted); }
+.intro-foot { display: flex; justify-content: space-between; align-items: flex-end; font-size: .75rem; letter-spacing: .12em; color: var(--muted); }
+.intro-count {
+  display: block;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(3rem, 8vw, 6rem);
+  line-height: .9;
+  letter-spacing: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.intro-line { display: block; overflow: hidden; }
+.intro-line > * { display: block; animation: intro-rise 900ms var(--m-enter) both; }
+.intro-mark .intro-line:nth-child(2) > * { animation-delay: 90ms; }
+.intro-foot .intro-line > * { animation-delay: 160ms; }
+.intro-bar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.intro.is-leaving .intro-line > * { transform: translateY(-105%); transition: transform 520ms var(--m-curtain); animation: none; }
+.intro.is-leaving .intro-sheet { clip-path: inset(0 0 100% 0); }
+@keyframes intro-rise { from { transform: translateY(105%); } }
+
+/* ---------------- Вход hero ---------------- */
+.hero-copy h1 .ln { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.hero-copy h1 .ln > span { display: inline-block; }
+html.m-enter .hero-image, html.m-enter .hero-copy h1 { animation: none; }
+html.m-enter .hero-copy h1 .ln > span { transform: translateY(108%); }
+html.m-enter :is(.hero-lead, .hero-actions, .hero-note, .hero-bottom) { opacity: 0; transform: translateY(18px); }
+html.m-enter :is(.hero-meta span, .hero-figure figcaption) { opacity: 0; }
+html.m-enter .hero-image img { transform: scale(1.12); filter: brightness(.7); }
+
+html.m-enter.m-go .hero-copy h1 .ln > span { transform: none; transition: transform 1100ms var(--m-enter); }
+html.m-enter.m-go .hero-copy h1 .ln:nth-child(2) > span { transition-delay: 90ms; }
+html.m-enter.m-go .hero-copy h1 .ln:nth-child(3) > span { transition-delay: 180ms; }
+html.m-enter.m-go :is(.hero-lead, .hero-actions, .hero-note, .hero-bottom) { opacity: 1; transform: none; transition: opacity 800ms ease, transform 1000ms var(--m-enter); }
+html.m-enter.m-go .hero-lead { transition-delay: 420ms; }
+html.m-enter.m-go .hero-actions { transition-delay: 520ms; }
+html.m-enter.m-go .hero-note { transition-delay: 620ms; }
+html.m-enter.m-go .hero-bottom { transition-delay: 760ms; }
+html.m-enter.m-go :is(.hero-meta span, .hero-figure figcaption) { opacity: 1; transition: opacity 900ms ease 600ms; }
+html.m-enter.m-go .hero-image img { transform: none; filter: none; transition: transform 2200ms var(--m-enter), filter 1400ms ease; }
+.hero-image { will-change: transform; }
+
+/* ---------------- Появление при прокрутке ---------------- */
+/* Слова заголовков поднимаются из масок, строка за строкой. */
+.rm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.rm-in { display: inline-block; }
+[data-rv=words].is-pending .rm-in { transform: translateY(108%); }
+[data-rv=words].is-revealed .rm-in { transform: none; transition: transform 1000ms var(--m-enter); transition-delay: calc(var(--rv-delay, 0ms) + var(--ln, 0) * 110ms); }
+
+/* Текст и карточки оседают снизу. */
+[data-rv=up].is-pending { opacity: 0; transform: translateY(28px); }
+[data-rv=up].is-revealed { opacity: 1; transform: none; transition: opacity 900ms ease var(--rv-delay, 0ms), transform 1000ms var(--m-enter) var(--rv-delay, 0ms); }
+
+/* Фото открываются шторкой снизу и оседают из приближения. */
+/* Шторка — на фото, а не на контейнере: полностью обрезанный элемент IntersectionObserver не видит. */
+[data-rv=media].is-pending img { clip-path: inset(100% 0 0 0); transform: scale(1.18); }
+[data-rv=media].is-revealed img { clip-path: inset(0 0 0 0); transform: none; transition: clip-path 1150ms var(--m-curtain) var(--rv-delay, 0ms), transform 1600ms var(--m-enter) var(--rv-delay, 0ms); }
+
+/* Линии таблиц прочерчиваются, как на чертеже; содержимое строки проявляется следом. */
+[data-rv=rule] { position: relative; }
+[data-rv=rule].is-pending { border-bottom-color: transparent; }
+[data-rv=rule]::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: var(--line);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.pricing-header[data-rv=rule]::after { background: #adb5c5; }
+[data-rv=rule].is-pending > * { opacity: 0; transform: translateY(12px); }
+[data-rv=rule].is-revealed::after { transform: scaleX(1); transition: transform 1200ms var(--m-curtain) var(--rv-delay, 0ms); }
+[data-rv=rule].is-revealed > * { opacity: 1; transform: none; transition: opacity 700ms ease calc(var(--rv-delay, 0ms) + 250ms), transform 900ms var(--m-enter) calc(var(--rv-delay, 0ms) + 250ms); }
+
+.price, .intro-count { font-variant-numeric: tabular-nums; }
+
+/* ---------------- Шапка и прогресс прокрутки ---------------- */
+.site-header { transition: transform 450ms var(--m-enter), background-color 300ms ease; }
+.site-header.is-tucked { transform: translateY(-101%); }
+.scroll-progress {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* ---------------- Параллакс и наведение ---------------- */
+.about-media { overflow: hidden; }
+.about-media img { will-change: transform; }
+@media (hover: hover) and (pointer: fine) {
+  .team-image img { transition: transform 900ms var(--m-enter); }
+  .team-image:hover img { transform: scale(1.04); }
+  .course-image img { transition: transform 900ms var(--m-enter); }
+  .course-card:hover .course-image img { transform: scale(1.06); }
+  .button { transition: background-color 250ms var(--m-ui), color 250ms var(--m-ui), border-color 250ms var(--m-ui), transform 120ms var(--m-ui); }
+  .button:active { transform: scale(.975); }
+  .button > span[aria-hidden] { transition: transform 450ms var(--m-enter); }
+  .button:hover > span[aria-hidden] { transform: translate(3px, -3px); }
+  .hero-figure figcaption { transition: background-color 300ms ease, border-color 300ms ease; }
+  .hero-figure figcaption:hover { background: #0a0e18aa; border-color: #fff; }
+}
+
+::selection { background: #8e93ff55; color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none !important; }
+  .site-header, .site-header.is-tucked { transform: none; transition: none; }
+  .hero-image, .about-media img { transform: none !important; }
+  .scroll-progress { display: none; }
+  .button:active { transform: none; }
+}
